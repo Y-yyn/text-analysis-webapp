@@ -1,0 +1,7 @@
+streamlit==1.69.0
+pandas==3.1.0
+numpy==2.3.5
+matplotlib==3.10.9
+jieba==0.42.1
+wordcloud==1.9.6
+Pillow==12.3.0
