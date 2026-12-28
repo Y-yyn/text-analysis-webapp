@@ -152,7 +152,7 @@ def make_bar_chart(items: list[tuple[str, float]], title: str, color: str = "#4f
                 f"{val:g}", va="center", fontsize=9, color="#334155")
     ax.set_xlim(0, max(values) * 1.18)
     fig.tight_layout()
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
 
@@ -176,7 +176,7 @@ def make_wordcloud(counts: dict[str, int]) -> None:
         ax.imshow(wc, interpolation="bilinear")
         ax.axis("off")
         fig.tight_layout(pad=0)
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width='stretch')
         plt.close(fig)
     except Exception as exc:
         st.warning(f"词云渲染失败（{exc}），已跳过，请参考词频统计。")
@@ -277,7 +277,7 @@ else:
     else:
         st.info("请上传一个 .txt / .md / .csv 文件，或切换到「示例文本」快速体验。")
 
-st.button("🔄 重新分析", type="primary", use_container_width=True)
+st.button("🔄 重新分析", type="primary", width='stretch')
 
 if not raw_text.strip():
     st.info("👆 请输入或选择一段文本，然后点击「开始分析」。")
@@ -326,14 +326,14 @@ with tab1:
             st.caption(f"✅ 正面命中词（{len(result.positive_hits)}）")
             if result.positive_hits:
                 st.dataframe(pd.DataFrame(result.positive_hits[:8], columns=["词语", "权重"]),
-                             hide_index=True, use_container_width=True)
+                             hide_index=True, width='stretch')
             else:
                 st.caption("无")
         with col_n:
             st.caption(f"⚠️ 负面命中词（{len(result.negative_hits)}）")
             if result.negative_hits:
                 st.dataframe(pd.DataFrame(result.negative_hits[:8], columns=["词语", "权重"]),
-                             hide_index=True, use_container_width=True)
+                             hide_index=True, width='stretch')
             else:
                 st.caption("无")
         st.caption("说明：基于内置中英文情感词典，结合否定词与程度副词加权计算。")
@@ -341,10 +341,10 @@ with tab1:
         st.subheader("文本结构概览")
         info = pd.DataFrame({
             "指标": ["检测语言", "字符数（不含空白）", "段落数", "句子数", "平均句长（词/句）", "词汇丰富度（TTR）"],
-            "数值": [result.language, result.char_no_space, result.paragraph_count,
-                     result.sentence_count, result.avg_sentence_len, result.lexical_diversity],
+            "数值": [str(x) for x in (result.language, result.char_no_space, result.paragraph_count,
+                                     result.sentence_count, result.avg_sentence_len, result.lexical_diversity)],
         })
-        st.dataframe(info, hide_index=True, use_container_width=True)
+        st.dataframe(info, hide_index=True, width='stretch')
         if result.sentence_lengths:
             make_bar_chart(
                 [(f"句 {i+1}", float(n)) for i, n in enumerate(result.sentence_lengths[:10])],
@@ -362,7 +362,7 @@ with tab2:
         make_wordcloud(dict(result.token_counts.most_common(100)))
     with st.expander("查看完整词频表"):
         df_freq = pd.DataFrame(common, columns=["词语", "频次"])
-        st.dataframe(df_freq, hide_index=True, use_container_width=True)
+        st.dataframe(df_freq, hide_index=True, width='stretch')
 
 with tab3:
     c_left, c_right = st.columns([1.15, 1])
@@ -379,7 +379,7 @@ with tab3:
         )
         st.subheader("高频关键词一览")
         st.dataframe(pd.DataFrame(result.keywords[:10], columns=["关键词", "TF-IDF 权重"]),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width='stretch')
 
 with tab4:
     st.subheader("导出分析结果")
@@ -391,7 +391,7 @@ with tab4:
             data=render_report_csv(result, top_n).encode("utf-8-sig"),
             file_name="textlens_wordfreq.csv",
             mime="text/csv",
-            use_container_width=True,
+            width='stretch',
         )
     with d2:
         st.download_button(
@@ -399,7 +399,7 @@ with tab4:
             data=render_report_md(result, top_n).encode("utf-8"),
             file_name="textlens_report.md",
             mime="text/markdown",
-            use_container_width=True,
+            width='stretch',
         )
     with st.expander("预览 Markdown 报告"):
         st.markdown(render_report_md(result, top_n))
